@@ -1,0 +1,17 @@
+/build/
+/dist/
+/runtime/
+*.bin
+*.bin.*
+*.log
+*.zip
+*.exe
+*.msi
+*.pdb
+*.wixpdb
+*.wixobj
+*.user
+*.suo
+.vs/
+.env
+.env.*

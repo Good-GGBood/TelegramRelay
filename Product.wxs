@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="TelegramRelay" Language="2052" Codepage="936"
+           Version="$(var.Version)" Manufacturer="Good-GGBood"
+           UpgradeCode="{F84DC259-D4A6-4C2C-AA13-5F91C96060E8}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" SummaryCodepage="936" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更新版本的 TelegramRelay。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="App.ico" SourceFile="src\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="App.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Good-GGBood/TelegramRelay" />
+    <Property Id="NETRELEASE">
+      <RegistrySearch Id="FrameworkRelease" Root="HKLM" Type="raw" Win64="yes"
+                      Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" />
+    </Property>
+    <Condition Message="请使用 64 位 Windows 并安装 .NET Framework 4.8 或更高版本。">Installed OR (VersionNT64 AND NETRELEASE &gt;= "#528040")</Condition>
+    <UIRef Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="build\License.rtf" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="LocalPrograms" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="TelegramRelay">
+            <Component Id="Main" Guid="{D3F63495-4127-41CB-BA26-608FDFB0D849}" Win64="yes">
+              <File Id="MainExe" Source="build\TelegramRelay.exe" />
+              <File Id="Manual" Source="UserGuide.txt" />
+              <File Id="AppLicense" Name="LICENSE.txt" Source="LICENSE" />
+              <File Id="Notice" Source="THIRD_PARTY.txt" />
+              <Shortcut Id="MenuLink" Directory="ProgramMenuFolder" Name="TelegramRelay"
+                        Target="[#MainExe]" WorkingDirectory="INSTALLDIR" Icon="App.ico" />
+              <RegistryValue Root="HKCU" Key="Software\Good-GGBood\TelegramRelay"
+                             Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes" />
+              <RemoveFolder Id="AppFolder" On="uninstall" />
+            </Component>
+            <Directory Id="RuntimeDir" Name="runtime">
+              <Component Id="Core" Guid="{210082A8-B6FB-4C83-B36B-7772A8BB8047}" Win64="yes">
+                <File Id="CoreExe" Source="build\runtime\xray.exe" />
+                <File Id="CoreLicense" Source="build\runtime\LICENSE" />
+                <RegistryValue Root="HKCU" Key="Software\Good-GGBood\TelegramRelay"
+                               Name="Runtime" Type="string" Value="[RuntimeDir]" KeyPath="yes" />
+                <RemoveFolder Id="CoreFolder" On="uninstall" />
+              </Component>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="AppFeature" Title="TelegramRelay" Level="1">
+      <ComponentRef Id="Main" />
+      <ComponentRef Id="Core" />
+    </Feature>
+  </Product>
+</Wix>

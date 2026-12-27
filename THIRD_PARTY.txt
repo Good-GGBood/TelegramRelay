@@ -1,0 +1,18 @@
+TelegramRelay is an independent client utility. It is not affiliated with
+Telegram, GitHub or the XTLS project.
+
+The Windows installer includes the unmodified Xray-core v26.11.9 executable
+(runtime\xray.exe) from XTLS, distributed under the Mozilla Public License
+2.0. The license is included in runtime\LICENSE. The MIT license of the
+TelegramRelay application does not replace the license of Xray-core.
+
+Source code for this exact version:
+https://github.com/XTLS/Xray-core/tree/v26.11.9
+Upstream binary release:
+https://github.com/XTLS/Xray-core/releases/tag/v26.11.9
+
+Telegram IP ranges:
+https://core.telegram.org/resources/cidr.txt
+
+WiX Toolset 3.14.1 is used at build time only.
+https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm
