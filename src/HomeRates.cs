@@ -52,7 +52,7 @@ sealed partial class PanelWindow {
             int footerY=Math.Max(237,actionY+43);
             subnote.Visible=count<=3;
             apply.Top=stopButton.Top=settingsButton.Top=actionY;
-            address.Bounds=new Rectangle(25,footerY,215,27);
+            address.Bounds=new Rectangle(25,footerY,270,27);
             starButton.Top=exitLink.Top=footerY;
             ratesBox.Bounds=new Rectangle(25,46,394,rows*height);
             for(int i=0;i<Relay.MaxLanes;i++){

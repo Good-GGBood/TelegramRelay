@@ -5,13 +5,12 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Security.Cryptography;
-using System.Web;
 using System.Web.Script.Serialization;
 
 sealed class Line {
     public string Host, Id, Sni, Key, Sid, Name, Protocol, Network, Flow, Security, Path, WebHost, Fingerprint, Tag;
+    public string Cipher;
     public int Port, Rank;
     public int FirstByte=0;
     public double Rate=0;
@@ -95,69 +94,8 @@ sealed class Profile {
         }
         throw new WebException();
     }
-    static string Clean(string text) {
-        text=Regex.Replace(text,@"[\p{C}\p{So}]+"," ");
-        text=Regex.Replace(text,@"\s+"," ").Trim(' ','#','|');
-        if(text.Length>48 || Regex.IsMatch(text,@"(?i)(?:https?:|[a-z0-9_-]{22,}|@|[?&]|\.\w{2,}\b)")) return "";
-        return text;
-    }
-    static Line ParseUri(string url,int i) {
-        Uri u;
-        if(!Uri.TryCreate(url.Trim(),UriKind.Absolute,out u) || (u.Scheme!="vless" && u.Scheme!="trojan") ||
-            u.Port<=0 || u.IsLoopback || u.Host=="" || u.UserInfo=="") return null;
-        var q=HttpUtility.ParseQueryString(u.Query);
-        string id=Uri.UnescapeDataString(u.UserInfo), mode=q["security"]??(u.Scheme=="trojan"?"tls":"none");
-        string flow=q["flow"]??"",network=q["type"]??"tcp",fp=q["fp"]??"chrome";
-        if(network=="raw") network="tcp";
-        if(network!="tcp" && network!="ws" && network!="grpc") return null;
-        if(!String.IsNullOrEmpty(q["headerType"]) && q["headerType"]!="none") return null;
-        if(u.Scheme=="vless") {
-            Guid guid;
-            if(!Guid.TryParse(id,out guid) || (q["encryption"]??"none")!="none")return null;
-            id=guid.ToString();
-            if(flow!="" && (flow!="xtls-rprx-vision" || network!="tcp"))return null;
-        } else if(flow!="") return null;
-        if(mode!="tls" && mode!="reality") return null;
-        string host=u.DnsSafeHost,sni=q["sni"]??q["servername"]??q["host"]??host;
-        string pbk=q["pbk"]??"",sid=q["sid"]??"";
-        if(mode=="reality" && (!Regex.IsMatch(pbk,@"^[A-Za-z0-9_-]{43}$") ||
-            !Regex.IsMatch(sid,@"^(?:[a-fA-F0-9]{2}){0,8}$") || Uri.CheckHostName(sni)!=UriHostNameType.Dns))return null;
-        if(!Regex.IsMatch(fp,"^(chrome|safari|firefox|edge|ios|android|randomized|random)$"))fp="chrome";
-        string path=network=="grpc"?(q["serviceName"]??""):(q["path"]??"/");
-        string header=q["host"]??sni;
-        if(new[]{sni,id,header,path}.Any(s=>s.Length>2048 || s.Any(char.IsControl)))return null;
-        string original=Uri.UnescapeDataString(u.Fragment);
-        string title=Clean(original);
-        if(Regex.IsMatch(Uri.UnescapeDataString(u.Fragment),"剩余流量|下次重置|套餐到期|官网|过期时间|流量用尽"))return null;
-        if(String.IsNullOrEmpty(title))title="节点 "+i.ToString("00");
-        string[] region={"JP","HK","SG","TW","US"};
-        string country=NodeRegion.Identify(original);
-        int rank=Array.IndexOf(region,country);
-        string key=String.Join("|",new[]{u.Scheme,host,u.Port.ToString(),network,mode,sni,header,path,pbk,flow,sid,id});
-        string tag;
-        using(var hash=SHA256.Create())tag=Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(key)));
-        return new Line{Host=host,Port=u.Port,Id=id,Sni=sni,Key=pbk,Sid=sid,Name=title,Network=network,
-            Protocol=u.Scheme,Flow=flow,Security=mode,Path=path,WebHost=header,Fingerprint=fp,
-            Rank=rank<0?region.Length:rank,Tag=tag,Order=i,Region=country};
-    }
+    internal string Format="";
     public List<Line> Parse() {
-        string raw=Encoding.UTF8.GetString(Convert.FromBase64String(Data)).Trim().TrimStart('\uFEFF');
-        if(!raw.Contains("://")) {
-            string s=Regex.Replace(raw,@"\s+","").Replace('-','+').Replace('_','/');
-            raw=Encoding.UTF8.GetString(Convert.FromBase64String(s.PadRight((s.Length+3)/4*4,'='))).TrimStart('\uFEFF');
-        }
-        var lines=new List<Line>(); var seen=new HashSet<string>(); var names=new HashSet<string>();
-        foreach(string item in raw.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)) {
-            if(item.Length>16384)continue;
-            Line x;
-            try { x=ParseUri(item,lines.Count+1); } catch { continue; }
-            if(x==null || !seen.Add(x.Tag)) continue;
-            string first=x.Name;int n=1;
-            while(!names.Add(x.Name))x.Name=first+" ("+(++n)+")";
-            lines.Add(x);
-            if(lines.Count>=500)break;
-        }
-        if(lines.Count==0)throw new InvalidDataException();
-        return lines.OrderBy(x=>x.Rank).ThenBy(x=>x.Order).ToList();
+        return Subscription.Parse(Data,out Format);
     }
 }

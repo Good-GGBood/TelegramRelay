@@ -22,7 +22,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("TelegramRelay")]
 [assembly: AssemblyDescription("本机 Telegram SOCKS5 转发器")]
-[assembly: AssemblyVersion("2.6.0.0")]
+[assembly: AssemblyVersion("2.7.0.0")]
 [assembly: AssemblyProduct("TelegramRelay")]
 [assembly: AssemblyCompany("Good-GGBood")]
 
@@ -52,6 +52,7 @@ static partial class Relay {
     }
     public static string Source="";
     public static string Host { get { return profile==null?"":profile.Host; } }
+    public static string SubscriptionFormat {get{return profile==null?"":profile.Format;}}
     public static string Selected { get { return active==null?"":active.Name; } }
     public static Line Active { get { return active; } }
     public static Line[] Nodes { get { return lines.ToArray(); } }
@@ -105,12 +106,18 @@ static partial class Relay {
         };
         if(x.Security=="reality") stream["realitySettings"]=new {serverName=x.Sni,fingerprint=x.Fingerprint,
             password=x.Key,shortId=x.Sid,spiderX="/"};
-        else stream["tlsSettings"]=new {serverName=x.Sni,fingerprint=x.Fingerprint};
+        else if(x.Security=="tls")stream["tlsSettings"]=new {serverName=x.Sni,fingerprint=x.Fingerprint};
         if(x.Network=="ws")stream["wsSettings"]=new {path=x.Path,host=x.WebHost};
         if(x.Network=="grpc")stream["grpcSettings"]=new {serviceName=x.Path};
-        object remote=x.Protocol=="trojan" ?
-            (object)new {servers=new[]{new {address=x.Host,port=x.Port,password=x.Id}}} :
-            new {address=x.Host,port=x.Port,id=x.Id,encryption="none",flow=x.Flow};
+        if(x.Network=="httpupgrade")stream["httpupgradeSettings"]=new {path=x.Path,host=x.WebHost};
+        object remote;
+        switch(x.Protocol) {
+            case "trojan": remote=new {servers=new[]{new {address=x.Host,port=x.Port,password=x.Id}}};break;
+            case "vless": remote=new {address=x.Host,port=x.Port,id=x.Id,encryption="none",flow=x.Flow};break;
+            case "vmess": remote=new {address=x.Host,port=x.Port,id=x.Id,security=x.Cipher};break;
+            case "shadowsocks": remote=new {address=x.Host,port=x.Port,method=x.Cipher,password=x.Id};break;
+            default: throw new InvalidDataException();
+        }
         object auth=password==null ? (object)new {auth="noauth",udp=false} :
             new {auth="password",accounts=new[]{new {user="test",pass=password}},udp=false};
         var config=new {
@@ -365,7 +372,7 @@ static partial class Relay {
             token.ThrowIfCancellationRequested();
             if(changing || Running) {
                 if(ex is InvalidDataException || ex is FormatException)
-                    return "没有兼容的节点，请提供 VLESS 或 Trojan 链接订阅。";
+                    return "未识别到兼容节点，请检查订阅格式、协议或有效期。";
                 return "订阅下载失败，请检查地址和网络。";
             }
             try { next=profile;nodes=profile.Parse();source="正在使用缓存"; }

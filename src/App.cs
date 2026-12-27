@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -40,6 +41,27 @@ sealed partial class PanelWindow : Form {
     static void Divider(Control p,int x,int y,int w) {
         p.Controls.Add(new Panel{Bounds=new Rectangle(x,y,w,1),BackColor=Rule});
     }
+    static void PaintThumb(object sender,PaintEventArgs e) {
+        // Draw the icon instead of relying on a system emoji font.
+        var g=e.Graphics;
+        g.SmoothingMode=SmoothingMode.AntiAlias;
+        using(var p=new Pen(Accent,1.65f){LineJoin=LineJoin.Round})
+        using(var shape=new GraphicsPath()) {
+            shape.StartFigure();
+            shape.AddLine(10,12,13,8);
+            shape.AddBezier(13,8,14,6,13,4,15,4);
+            shape.AddBezier(15,4,18,4,17,9,16,11);
+            shape.AddLine(16,11,21,11);
+            shape.AddBezier(21,11,23,11,23,12,22.5f,14);
+            shape.AddLine(22.5f,14,21,20);
+            shape.AddBezier(21,20,20.5f,22,20,22,18,22);
+            shape.AddLine(18,22,14,22);
+            shape.AddLine(14,22,10,21);
+            shape.CloseFigure();
+            g.DrawPath(p,shape);
+            g.DrawRectangle(p,5,12,4,10);
+        }
+    }
     internal PanelWindow(bool trayOnly,bool setup,bool showSettings) {
         autoOpen=setup;
         Text="Telegram 本地代理";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -65,14 +87,14 @@ sealed partial class PanelWindow : Form {
         stopButton.ForeColor=Warn;stopButton.Font=F(14,true);
         hints.SetToolTip(stopButton,"停止所有节点的转发，不退出工具。可点击启用或更换节点恢复。");
         settingsButton=Btn(home,"设置",327,180,92,()=>ShowSettings(true),false,42);
-        trayHint=Caption(home,"关闭窗口后在系统托盘继续运行",25,238,215,28,13,Muted);
-        starButton=Btn(home,"★  GitHub",245,237,92,OpenProject,false,27);
-        starButton.Font=F(13,true);
-        starButton.BackColor=Color.FromArgb(255,246,216);
-        starButton.ForeColor=Color.FromArgb(121,78,0);
-        starButton.FlatAppearance.MouseOverBackColor=Color.FromArgb(255,233,159);
+        trayHint=Caption(home,"关闭窗口后在系统托盘继续运行",25,238,270,28,13,Muted);
+        starButton=Btn(home,"",306,237,28,OpenProject,false,27);
+        starButton.BackColor=Color.White;
+        starButton.FlatAppearance.MouseOverBackColor=Light;
+        starButton.FlatAppearance.MouseDownBackColor=Color.FromArgb(212,231,250);
+        starButton.Paint+=PaintThumb;
         starButton.AccessibleName="打开 GitHub 项目页，给项目点 Star";
-        hints.SetToolTip(starButton,"打开 GitHub 项目页，登录后可点击 Star 支持项目。不会自动点赞。");
+        hints.SetToolTip(starButton,"去 GitHub 给项目点 Star");
         exitLink=new LinkLabel {Text="停止并退出",TextAlign=ContentAlignment.MiddleRight,LinkColor=Muted,
             LinkBehavior=LinkBehavior.HoverUnderline,Font=F(13),Bounds=new Rectangle(342,237,77,28)};
         exitLink.LinkClicked+=(s,e)=>Quit();home.Controls.Add(exitLink);
@@ -142,7 +164,8 @@ sealed partial class PanelWindow : Form {
         UpdateHeading();
         status.ForeColor=shown!=null?Ink:Warn;
         address.Text=live?"SOCKS5     127.0.0.1 : "+Relay.Port:"SOCKS5     转发已停止";
-        currentSub.Text=Relay.Host==""?"暂无可用订阅":Relay.Host+"    ·    "+Relay.Count+" 个节点";
+        currentSub.Text=Relay.Host==""?"暂无可用订阅":Relay.Count+" 个节点  ·  "+Relay.SubscriptionFormat+"  ·  "+Relay.Host;
+        hints.SetToolTip(currentSub,currentSub.Text);
         currentPort.Text=live?"127.0.0.1:"+Relay.Port:"未监听";
         portHint.Text=live && Relay.PortChanged?"端口已更换，请在 Telegram 中重新启用。":"端口不变时，无需重新配置 Telegram。";
         portHint.ForeColor=live && Relay.PortChanged?Warn:Muted;

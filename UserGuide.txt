@@ -1,15 +1,15 @@
-﻿Telegram 本地代理 2.6.0  |  Windows x64
+﻿Telegram 本地代理 2.7.0  |  Windows x64
 
 首次使用
 安装后从开始菜单打开 TelegramRelay。第一次启动会进入“订阅”页，软件不附带节点。
 粘贴自己的 HTTPS 订阅链接，点“验证并更换订阅”。成功后点“← 返回”，
 在主页点“在 Telegram 中启用”，按 Telegram 桌面端提示确认。
-主页的“★ GitHub”只打开项目页；登录 GitHub 后，可以自行点击 Star 支持项目。
+主页右下角的点赞图标只打开项目页；登录 GitHub 后，可以自行点击 Star 支持项目。
 项目地址：https://github.com/Good-GGBood/TelegramRelay
 升级或卸载前，请先停止并退出工具。卸载保留 runtime\profile.bin，如不需要可手动删除。
 
 打开与退出
-双击 TelegramRelay.exe，保留同目录的 runtime 文件夹，移动时一起移动。
+双击 TelegramRelay.exe，保留同目录的 YamlDotNet.dll 和 runtime 文件夹，移动时一起移动。
 没有设置开机自启；重启电脑后请先运行本工具。关闭窗口后代理会在托盘继续运行。
 双击托盘图标可打开窗口，右键可进入“设置”或“停止并退出”。
 
@@ -91,9 +91,14 @@
 • 更新订阅：重新读取当前链接。启动时会自动更新，获取失败则尝试本机缓存。
 • 更换订阅：粘贴新的 HTTPS 订阅链接，点“验证并更换订阅”。有可用节点且保存成功
   才替换原订阅。更换成功后，若要换回原订阅，需重新输入原链接。
-• 支持明文或 Base64 的节点链接列表，兼容 VLESS / Trojan 的部分常见配置
-  （TLS 或 REALITY，TCP / WebSocket / gRPC），最多读取 500 个兼容节点。
-  不直接导入 Clash YAML 或 sing-box JSON。请使用服务商提供的通用链接订阅。
+• 自动识别明文、Base64 / Base64URL 链接列表，以及 Clash / Mihomo YAML 的
+  proxies 和 sing-box JSON 的 outbounds。只读取内联节点，不执行脚本、外部提供者、
+  自定义 DNS 或路由规则，不通过在线服务转换订阅。订阅页显示识别格式及节点数。
+• 支持 VLESS / Trojan（TLS 或 REALITY）、VMess（AEAD，alterId 为 0）和
+  Shadowsocks（无插件的 AES-128/256-GCM、ChaCha20 / XChaCha20-Poly1305）。
+  支持 TCP、WebSocket、gRPC 和 HTTPUpgrade 常见组合，Shadowsocks 仅支持 TCP。
+• 每份响应不超过 2 MiB，去重后最多保留 500 个兼容节点。复杂选项不一定兼容。
+  识别成功不代表节点在线，请通过“节点测速”确认。
 • 链接、节点缓存和首选项保存在 runtime\profile.bin，通过 Windows DPAPI 加密，
   只供本机当前 Windows 用户使用。请不要公开分享订阅链接或配置文件。
 

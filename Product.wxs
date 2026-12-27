@@ -24,6 +24,7 @@
           <Directory Id="INSTALLDIR" Name="TelegramRelay">
             <Component Id="Main" Guid="{D3F63495-4127-41CB-BA26-608FDFB0D849}" Win64="yes">
               <File Id="MainExe" Source="build\TelegramRelay.exe" />
+              <File Id="YamlDotNet" Source="build\YamlDotNet.dll" />
               <File Id="Manual" Source="UserGuide.txt" />
               <File Id="AppLicense" Name="LICENSE.txt" Source="LICENSE" />
               <File Id="Notice" Source="THIRD_PARTY.txt" />

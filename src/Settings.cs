@@ -150,8 +150,9 @@ sealed partial class PanelWindow {
         newUrl.TextChanged+=(s,e)=>Buttons();
         newUrl.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Replace();}};
         p.Controls.Add(newUrl);
-        Caption(p,"支持明文或 Base64 的 VLESS / Trojan 列表，不支持 YAML。",2,104,416,22,13,Muted);
-        Caption(p,"链接和缓存由当前 Windows 账户加密保存。",2,126,416,22,13,Muted);
+        Caption(p,"自动识别：明文、Base64、Clash YAML、sing-box JSON",2,104,416,22,13,Muted);
+        var formats=Caption(p,"支持 VLESS、Trojan、VMess 和 Shadowsocks 常用配置",2,126,416,22,13,Muted);
+        hints.SetToolTip(formats,"只导入兼容节点，不加载外部规则。链接和缓存在本机加密保存。");
         replaceSub=Btn(p,"验证并更换订阅",0,157,254,Replace,true,32);
         Btn(p,"清空输入",260,157,160,()=>newUrl.Clear(),false,32);
     }

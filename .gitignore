@@ -6,6 +6,8 @@
 *.log
 *.zip
 *.exe
+*.dll
+*.nupkg
 *.msi
 *.pdb
 *.wixpdb
