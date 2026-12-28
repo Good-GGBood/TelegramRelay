@@ -30,18 +30,20 @@ sealed partial class PanelWindow {
             details.Visible=status.Visible=trayHint.Visible=!show;
             if(!show){
                 ratesBox.Visible=false;
-                modeHeading.Bounds=new Rectangle(24,17,285,23);
+                starButton.Top=17;
+                modeHeading.Bounds=new Rectangle(45,17,267,23);
                 badge.Bounds=new Rectangle(323,15,96,26);
                 quick.Top=arrow.Top=51;
                 address.Bounds=new Rectangle(25,128,393,25);
                 subnote.Visible=true;
                 apply.Top=stopButton.Top=settingsButton.Top=180;
-                starButton.Top=exitLink.Top=237;
+                exitLink.Top=237;
                 UpdateHeading();
                 return;
             }
-            modeHeading.Bounds=new Rectangle(24,11,152,27);
-            badge.Bounds=new Rectangle(180,11,96,27);
+            starButton.Top=13;
+            modeHeading.Bounds=new Rectangle(45,11,137,27);
+            badge.Bounds=new Rectangle(184,11,96,27);
             quick.Top=arrow.Top=8;
             // Keep full-width names and rates, no scrolling, no nesting or font scaling.
             int total=count<Relay.MaxLanes?1:0;
@@ -53,7 +55,7 @@ sealed partial class PanelWindow {
             subnote.Visible=count<=3;
             apply.Top=stopButton.Top=settingsButton.Top=actionY;
             address.Bounds=new Rectangle(25,footerY,270,27);
-            starButton.Top=exitLink.Top=footerY;
+            exitLink.Top=footerY;
             ratesBox.Bounds=new Rectangle(25,46,394,rows*height);
             for(int i=0;i<Relay.MaxLanes;i++){
                 bool summary=i==0 && total!=0;

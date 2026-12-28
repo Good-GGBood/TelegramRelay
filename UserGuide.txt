@@ -4,7 +4,7 @@
 安装后从开始菜单打开 TelegramRelay。第一次启动会进入“订阅”页，软件不附带节点。
 粘贴自己的 HTTPS 订阅链接，点“验证并更换订阅”。成功后点“← 返回”，
 在主页点“在 Telegram 中启用”，按 Telegram 桌面端提示确认。
-主页右下角的点赞图标只打开项目页；登录 GitHub 后，可以自行点击 Star 支持项目。
+主页左上角的点赞图标只打开项目页；登录 GitHub 后，可以自行点击 Star 支持项目。
 项目地址：https://github.com/Good-GGBood/TelegramRelay
 升级或卸载前，请先停止并退出工具。卸载保留 runtime\profile.bin，如不需要可手动删除。
 

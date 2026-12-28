@@ -42,24 +42,23 @@ sealed partial class PanelWindow : Form {
         p.Controls.Add(new Panel{Bounds=new Rectangle(x,y,w,1),BackColor=Rule});
     }
     static void PaintThumb(object sender,PaintEventArgs e) {
-        // Draw the icon instead of relying on a system emoji font.
+        // Keep a 22 px click target around the smaller, font-independent thumb.
         var g=e.Graphics;
         g.SmoothingMode=SmoothingMode.AntiAlias;
-        using(var p=new Pen(Accent,1.65f){LineJoin=LineJoin.Round})
+        using(var p=new Pen(Accent,1.4f){LineJoin=LineJoin.Round})
         using(var shape=new GraphicsPath()) {
-            shape.StartFigure();
-            shape.AddLine(10,12,13,8);
-            shape.AddBezier(13,8,14,6,13,4,15,4);
-            shape.AddBezier(15,4,18,4,17,9,16,11);
-            shape.AddLine(16,11,21,11);
-            shape.AddBezier(21,11,23,11,23,12,22.5f,14);
-            shape.AddLine(22.5f,14,21,20);
-            shape.AddBezier(21,20,20.5f,22,20,22,18,22);
-            shape.AddLine(18,22,14,22);
-            shape.AddLine(14,22,10,21);
+            shape.AddLine(8,10,10,7);
+            shape.AddBezier(10,7,11,5,10,4,12,4);
+            shape.AddBezier(12,4,14,4,13.5f,7,13,9);
+            shape.AddLine(13,9,17,9);
+            shape.AddBezier(17,9,18,9,18.5f,10,18,11.5f);
+            shape.AddLine(18,11.5f,17,16);
+            shape.AddBezier(17,16,16.5f,18,16,18,14,18);
+            shape.AddLine(14,18,11,18);
+            shape.AddLine(11,18,8,17);
             shape.CloseFigure();
             g.DrawPath(p,shape);
-            g.DrawRectangle(p,5,12,4,10);
+            g.DrawRectangle(p,4,10,3,8);
         }
     }
     internal PanelWindow(bool trayOnly,bool setup,bool showSettings) {
@@ -69,7 +68,7 @@ sealed partial class PanelWindow : Form {
         MaximizeBox=false;BackColor=Color.White;Font=F(14);AutoScaleMode=AutoScaleMode.None;
         ClientSize=Compact;home.Dock=settings.Dock=DockStyle.Fill;settings.Visible=false;
         Controls.Add(home);Controls.Add(settings);
-        modeHeading=Caption(home,"TELEGRAM   /   本地代理",24,17,285,23,13,Accent,true);
+        modeHeading=Caption(home,"TELEGRAM   /   本地代理",45,17,267,23,13,Accent,true);
         badge=Caption(home,"检测中",323,15,96,26,13,Muted,true);
         badge.TextAlign=ContentAlignment.MiddleCenter;
         status=Caption(home,"准备连接…",23,49,260,38,22,Ink,true);
@@ -88,7 +87,7 @@ sealed partial class PanelWindow : Form {
         hints.SetToolTip(stopButton,"停止所有节点的转发，不退出工具。可点击启用或更换节点恢复。");
         settingsButton=Btn(home,"设置",327,180,92,()=>ShowSettings(true),false,42);
         trayHint=Caption(home,"关闭窗口后在系统托盘继续运行",25,238,270,28,13,Muted);
-        starButton=Btn(home,"",306,237,28,OpenProject,false,27);
+        starButton=Btn(home,"",22,17,22,OpenProject,false,22);
         starButton.BackColor=Color.White;
         starButton.FlatAppearance.MouseOverBackColor=Light;
         starButton.FlatAppearance.MouseDownBackColor=Color.FromArgb(212,231,250);
