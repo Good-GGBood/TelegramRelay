@@ -22,7 +22,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("TelegramRelay")]
 [assembly: AssemblyDescription("本机 Telegram SOCKS5 转发器")]
-[assembly: AssemblyVersion("2.7.0.0")]
+[assembly: AssemblyVersion("2.7.1.0")]
 [assembly: AssemblyProduct("TelegramRelay")]
 [assembly: AssemblyCompany("Good-GGBood")]
 

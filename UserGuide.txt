@@ -1,4 +1,4 @@
-﻿Telegram 本地代理 2.7.0  |  Windows x64
+﻿Telegram 本地代理 2.7.1  |  Windows x64
 
 首次使用
 安装后从开始菜单打开 TelegramRelay。第一次启动会进入“订阅”页，软件不附带节点。
